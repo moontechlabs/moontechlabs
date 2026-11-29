@@ -47,8 +47,12 @@ def main():
         "resultsLimit": cfg["posts_per_group"],
         "viewOption": "CHRONOLOGICAL",
     }, max_charge_usd=cfg["budget_usd_per_step"])
-    json.dump(items, open(os.path.join(OUT, "posts_raw.json"), "w"), indent=2, ensure_ascii=False)
-    print(f"{len(items)} Posts geladen -> output/posts_raw.json")
+    path = os.path.join(OUT, "posts_raw.json")
+    old = json.load(open(path)) if os.path.exists(path) else []
+    seen = {p.get("id") for p in old}
+    new = [p for p in items if p.get("id") not in seen]
+    json.dump(old + new, open(path, "w"), ensure_ascii=False)
+    print(f"{len(items)} Posts geladen, {len(new)} neu, {len(old) + len(new)} gesamt -> output/posts_raw.json")
 
 
 if __name__ == "__main__":
